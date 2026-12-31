@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0d1b2a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.json">
+<title>SAAS Apron Ops</title>
+<style>
+:root{--bg:#0b132b;--card:#1c2541;--inp:#0f172a;--txt:#f8fafc;--sub:#94a3b8;--pri:#10b981;--sec:#3b82f6;--warn:#f59e0b;--dng:#ef4444;--brd:#334155;--ylw:#fef08a;--ylw-t:#1e293b}
+body.day{--bg:#f1f5f9;--card:#ffffff;--inp:#f8fafc;--txt:#0f172a;--sub:#475569;--brd:#cbd5e1}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);min-height:100dvh;display:flex;flex-direction:column}
+.top{background:#0d1b2a;color:#fff;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;position:sticky;top:0;z-index:50}
+.zclk{font-family:monospace;font-size:1.15rem;font-weight:800;color:#10b981;background:#000;padding:4px 8px;border-radius:6px;letter-spacing:.5px}
+.tbtns{display:flex;gap:5px;align-items:center}
+.ibtn{background:#1e293b;color:#fff;border:1px solid #334155;padding:6px 8px;border-radius:8px;font-size:.78rem;font-weight:700;cursor:pointer}
+.ibtn.on{background:#065f46;border-color:#10b981;color:#a7f3d0}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-bottom:1px solid var(--brd)}
+.nbtn{padding:11px 4px;border:none;background:none;color:var(--sub);font-weight:800;font-size:.85rem;cursor:pointer;border-bottom:3px solid transparent}
+.nbtn.act{color:var(--pri);border-bottom-color:var(--pri);background:rgba(16,185,129,.08)}
+.main{flex:1;padding:10px;max-width:600px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--inp);padding:4px;border-radius:10px;border:1px solid var(--brd)}
+.sbtn{padding:10px;border:none;border-radius:8px;font-weight:800;font-size:.92rem;background:none;color:var(--sub);cursor:pointer}
+.sbtn.act{background:var(--sec);color:#fff}
+.sbtn.act-g{background:var(--pri);color:#fff}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font-size:.76rem;font-weight:700;color:var(--sub)}
+.inp{width:100%;padding:11px 8px;border-radius:9px;border:1.5px solid var(--brd);background:var(--inp);color:var(--txt);font-size:1.05rem;font-weight:800;text-align:center}
+.inp:focus{outline:none;border-color:var(--pri)}
+.pk-box{display:flex;align-items:center;gap:4px}
+.pk-box span{font-weight:900;font-size:1.3rem;color:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.chip{background:var(--inp);border:1px solid var(--brd);color:var(--txt);padding:6px 10px;border-radius:7px;font-weight:800;font-size:.82rem;cursor:pointer}
+.chip:active{background:var(--pri);color:#fff}
+.big-btn{width:100%;padding:16px 12px;border:none;border-radius:12px;font-size:1.1rem;font-weight:900;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.btn-g{background:linear-gradient(135deg,#059669,#10b981);color:#fff}
+.btn-b{background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff}
+.btn-d{background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff}
+.btn-o{background:var(--warn);color:#000}
+.sub-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mbtn{padding:11px;border-radius:10px;border:1px solid var(--brd);background:var(--card);color:var(--txt);font-weight:800;font-size:.85rem;cursor:pointer}
+.trow{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:9px;background:var(--inp);border:1px solid var(--brd);margin-bottom:6px}
+.trow.cur{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri)}
+.trow.done{border-color:#065f46}
+.trow.warn-seq{border-color:var(--warn);background:rgba(245,158,11,.12)}
+.tval{font-family:monospace;font-size:1.05rem;font-weight:900;color:var(--pri);min-width:52px;text-align:center}
+.tacts{display:flex;gap:4px;align-items:center}
+.tmini{padding:5px 7px;border-radius:6px;border:1px solid var(--brd);background:var(--card);color:var(--txt);font-size:.75rem;font-weight:800;cursor:pointer}
+.toast{position:fixed;top:56px;left:50%;transform:translateX(-50%);background:#065f46;color:#fff;padding:9px 16px;border-radius:20px;font-weight:800;font-size:.85rem;z-index:200;display:none;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:150;display:none;align-items:center;justify-content:center;padding:12px}
+.mbox{background:var(--card);border:1px solid var(--brd);border-radius:14px;padding:14px;width:100%;max-width:480px;max-height:90dvh;overflow-y:auto}
+.sig-pad{background:#fff;border:2px dashed #64748b;border-radius:8px;width:100%;height:110px;touch-action:none;display:block}
+.tbl-wrap{overflow-x:auto;background:#fff;color:#000;border-radius:8px;padding:8px}
+table.off{width:100%;border-collapse:collapse;font-size:.7rem;text-align:center;direction:ltr}
+table.off th,table.off td{border:1px solid #000;padding:4px 2px}
+table.off th{background:#e2e8f0}
+.ylw{background:#fef08a!important;font-weight:800}
+.live-r{background:#ecfdf5}
+.hid{display:none!important}
+@media print{
+  body *{visibility:hidden}
+  #printArea,#printArea *{visibility:visible}
+  #printArea{position:fixed;inset:0;background:#fff;color:#000;padding:10px}
+}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<div class="top">
+  <div>
+    <div style="font-weight:900;font-size:.9rem;display:flex;align-items:center;gap:6px">
+      <span>SAAS OPS</span>
+      <span id="topBus" onclick="openDriverModal()" style="background:#1e3a8a;padding:2px 7px;border-radius:5px;font-size:.75rem;cursor:pointer">باص: --</span>
+    </div>
+    <div id="zDate" style="font-size:.7rem;color:#94a3b8">DATE (Z): --/--/----</div>
+  </div>
+  <div class="zclk" id="zClock">00:00:00 Z</div>
+  <div class="tbtns">
+    <button class="ibtn" id="wakeBtn" onclick="cycleWake()">🔋 طبيعي</button>
+    <button class="ibtn" onclick="toggleTheme()">☀️</button>
+    <button class="ibtn" onclick="location.href='./checklist.html';save()">✅ الباص</button>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nbtn act" id="navOps" onclick="showView('ops')">⚡ العمليات</button>
+  <button class="nbtn" id="navRows" onclick="openReader()">👁️ الصفوف (<span id="rowCnt">0</span>)</button>
+  <button class="nbtn" id="navTbl" onclick="showView('tbl')">📋 الجداول</button>
+  <button class="nbtn" id="navArc" onclick="showView('arc')">🗄️ الأرشيف</button>
+</div>
+
+<div class="main" id="viewOps">
+  <div id="intakeCard" class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span style="font-weight:900;color:var(--pri);font-size:.95rem">📡 استلام بلاغ الكنترول</span>
+      <button id="cancelEditBtn" class="tmini hid" style="background:var(--dng);color:#fff" onclick="cancelEdit()">✕ إلغاء التعديل</button>
+    </div>
+
+    <div class="seg" style="margin-bottom:8px">
+      <button class="sbtn act" id="typePax" onclick="setMode('PAX',state.dir)">🚌 باص ركاب</button>
+      <button class="sbtn" id="typeCrew" onclick="setMode('CREW',state.dir)">👨‍✈️ باص طاقم</button>
+    </div>
+    <div class="seg" style="margin-bottom:10px">
+      <button class="sbtn act-g" id="dirDep" onclick="setMode(state.type,'DEP')">🛫 مغادرة (DEP)</button>
+      <button class="sbtn" id="dirArr" onclick="setMode(state.type,'ARR')">🛬 وصول (ARR)</button>
+    </div>
+
+    <div style="display:flex;gap:6px;margin-bottom:10px">
+      <input class="inp" id="voiceBox" placeholder="🎙️ الصق أو انطق البلاغ (مثال: وصول SM 125 موقف 5/3 بوابة B14)" style="font-size:.85rem;text-align:right" oninput="parseText(this.value)">
+      <button class="ibtn" style="background:var(--dng);padding:0 12px;font-size:1.1rem" onclick="startMic()">🎤</button>
+    </div>
+
+    <div class="g2" id="intakeGrid">
+      <div class="fld" id="gateWrap">
+        <label id="gateLbl">رقم البوابة (GATE) *</label>
+        <input class="inp" id="inGate" placeholder="B14" style="text-transform:uppercase;background:rgba(254,240,138,.12)">
+        <div class="chips">
+          <button class="chip" onclick="addTxt('inGate','A')">A</button>
+          <button class="chip" onclick="addTxt('inGate','B')">B</button>
+          <button class="chip" onclick="addTxt('inGate','C')">C</button>
+          <button class="chip" onclick="addTxt('inGate','D')">D</button>
+          <button class="chip" onclick="addTxt('inGate','T')">T</button>
+        </div>
+      </div>
+
+      <div class="fld">
+        <label>موقف الطائرة (APRON / STAND)</label>
+        <div class="pk-box">
+          <input class="inp" id="inApron" inputmode="numeric" placeholder="6" maxlength="2" oninput="autoNext(this,'inStand')">
+          <span>/</span>
+          <input class="inp" id="inStand" inputmode="numeric" placeholder="6" maxlength="3">
+        </div>
+      </div>
+
+      <div class="fld">
+        <label>كود الطائرة (A/C CODE)</label>
+        <input class="inp" id="inCode" placeholder="SM" maxlength="3" style="text-transform:uppercase">
+        <div class="chips">
+          <button class="chip" onclick="setVal('inCode','SV')">SV</button>
+          <button class="chip" onclick="setVal('inCode','SM')">SM</button>
+          <button class="chip" onclick="setVal('inCode','XY')">XY</button>
+          <button class="chip" onclick="setVal('inCode','F3')">F3</button>
+          <button class="chip" onclick="setVal('inCode','NE')">NE</button>
+        </div>
+      </div>
+
+      <div class="fld">
+        <label>رقم الرحلة (FLIGHT NO)</label>
+        <input class="inp" id="inFlight" inputmode="numeric" placeholder="125">
+      </div>
+
+      <div class="fld" id="routeWrap">
+        <label id="routeLbl">الوجهة (DEST)</label>
+        <input class="inp" id="inRoute" placeholder="RUH" style="text-transform:uppercase">
+        <div class="chips" id="routeChips">
+          <button class="chip" onclick="setVal('inRoute','RUH')">RUH</button>
+          <button class="chip" onclick="setVal('inRoute','DMM')">DMM</button>
+          <button class="chip" onclick="setVal('inRoute','MED')">MED</button>
+          <button class="chip" onclick="setVal('inRoute','CAI')">CAI</button>
+        </div>
+      </div>
+
+      <div class="fld" id="extraWrap">
+        <label id="extraLbl">التصنيف (DOM / INT)</label>
+        <select class="inp" id="inCat"><option value="INT">دولي (INT)</option><option value="DOM">داخلي (DOM)</option></select>
+        <input class="inp hid" id="inCrewCnt" inputmode="numeric" placeholder="عدد الطاقم">
+        <div class="chips hid" id="crewChips">
+          <button class="chip" onclick="setVal('inCrewCnt','2')">2</button>
+          <button class="chip" onclick="setVal('inCrewCnt','4')">4</button>
+          <button class="chip" onclick="setVal('inCrewCnt','6')">6</button>
+          <button class="chip" onclick="setVal('inCrewCnt','8')">8</button>
+          <button class="chip" onclick="setVal('inCrewCnt','10')">10</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="big-btn btn-g" style="margin-top:12px" onclick="confirmDispatch()">
+      <span>✅ تأكيد استلام البلاغ وبدء الرحلة (Z)</span>
+      <span style="font-size:.75rem;opacity:.9" id="dispHint">يسجل وقت البلاغ والتاريخ تلقائياً</span>
+    </button>
+  </div>
+
+  <div id="activeCard" class="card hid">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--brd);padding-bottom:8px;margin-bottom:10px">
+      <div>
+        <div id="actTitle" style="font-weight:900;font-size:1rem;color:var(--pri)">--</div>
+        <div id="actSub" style="font-size:.78rem;color:var(--sub)">--</div>
+      </div>
+      <div style="display:flex;gap:5px">
+        <button class="tmini" onclick="duplicateTrip()">📑 تكرار</button>
+        <button class="tmini" onclick="editActive()">✏️ تعديل</button>
+      </div>
+    </div>
+
+    <button class="big-btn btn-g" id="smartActionBtn" onclick="triggerNextStep()">
+      <span id="smartBtnMain">--</span>
+      <span id="smartBtnSub" style="font-size:.78rem;opacity:.9">--</span>
+    </button>
+
+    <div class="sub-row" style="margin-top:8px">
+      <button class="mbtn hid" id="skipBtn" style="border-color:var(--sec);color:var(--sec)" onclick="skipStep()">⏭️ تخطي هذه المرحلة</button>
+      <button class="mbtn" id="undoBtn" onclick="undoStep()">↩️ تراجع عن السابق</button>
+    </div>
+
+    <div id="stepsList" style="margin-top:12px"></div>
+
+    <div class="g2" style="margin-top:8px">
+      <input class="inp" id="actSignOff" placeholder="توقيع TOC / TRC" style="font-size:.85rem" onchange="updateMeta()">
+      <input class="inp" id="actRem" placeholder="ملاحظات (REMARKS)" style="font-size:.85rem" onchange="updateMeta()">
+    </div>
+  </div>
+</div>
+
+<div class="main hid" id="viewTbl">
+  <div class="card">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px">
+      <button class="sbtn act-g" id="fAll" onclick="setTblFilter('ALL')">✓ الكل</button>
+      <button class="sbtn" id="fPax" onclick="setTblFilter('PAX')">الركاب</button>
+      <button class="sbtn" id="fCrew" onclick="setTblFilter('CREW')">الطاقم</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px">
+      <button class="mbtn" style="background:#065f46;color:#fff" onclick="window.print()">🖨️ طباعة / PDF</button>
+      <button class="mbtn" style="background:#1e40af;color:#fff" onclick="copyWhatsApp()">📋 نسخ للواتساب</button>
+      <button class="mbtn" onclick="exportBackup()">💾 حفظ نسخة</button>
+      <button class="mbtn" onclick="document.getElementById('impFile').click()">📂 استرجاع</button>
+      <input type="file" id="impFile" accept=".json" class="hid" onchange="importBackup(this)">
+    </div>
+
+    <button class="mbtn" id="arcShiftBtn" style="width:100%;border-color:var(--warn);color:var(--warn);margin-bottom:10px" onclick="archiveShift()">
+      📦 إنهاء الوردية ونقلها للأرشيف (بدء يوم جديد)
+    </button>
+
+    <div class="tbl-wrap" id="printArea"></div>
+  </div>
+</div>
+
+<div class="main hid" id="viewArc">
+  <div class="card">
+    <div style="font-weight:900;margin-bottom:10px;color:var(--pri)">🗄️ أرشيف الورديات السابقة</div>
+    <div id="arcList"></div>
+  </div>
+</div>
+
+<div class="modal" id="readerModal">
+  <div class="mbox">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span id="rdrHeader" style="font-weight:900;color:var(--pri);font-size:.9rem">--</span>
+      <button class="tmini" onclick="closeModal('readerModal')">✕ إغلاق</button>
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:10px">
+      <button class="mbtn" style="flex:1" onclick="navReader(-1)">◀ السابق</button>
+      <button class="mbtn" style="flex:2;background:var(--sec);color:#fff" id="rdrReopenBtn" onclick="reopenRow()">✏️ إعادة فتح الصف</button>
+      <button class="mbtn" style="flex:1" onclick="navReader(1)">التالي ▶</button>
+    </div>
+    <div id="rdrBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="timeModal">
+  <div class="mbox">
+    <div style="font-weight:900;margin-bottom:8px" id="tmTitle">تعديل الوقت</div>
+    <div class="seg" style="margin-bottom:10px">
+      <button class="sbtn act-g" id="tzZ" onclick="setTzMode('Z')">زولو (UTC / Z)</button>
+      <button class="sbtn" id="tzL" onclick="setTzMode('L')">محلي جدة (+3)</button>
+    </div>
+    <input class="inp" id="tmInp" placeholder="HH:MM" maxlength="5" style="font-size:1.5rem;letter-spacing:2px;margin-bottom:10px">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px">
+      <button class="mbtn" onclick="nudgeTime(-5)">-5m</button>
+      <button class="mbtn" onclick="nudgeTime(-1)">-1m</button>
+      <button class="mbtn" onclick="nudgeTime(1)">+1m</button>
+      <button class="mbtn" onclick="nudgeTime(5)">+5m</button>
+    </div>
+    <div class="g2">
+      <button class="mbtn" onclick="closeModal('timeModal')">إلغاء</button>
+      <button class="mbtn" style="background:var(--pri);color:#fff" onclick="saveManualTime()">✅ اعتماد الوقت</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="driverModal">
+  <div class="mbox">
+    <div style="font-weight:900;margin-bottom:8px;color:var(--pri)">👤 بيانات السائق والمركبة</div>
+    <div class="fld" style="margin-bottom:8px">
+      <label>رقم الباص الحالي (BUS NO)</label>
+      <input class="inp" id="drvBus" placeholder="71">
+      <div class="chips" id="recentBuses"></div>
+    </div>
+    <div class="g2" style="margin-bottom:8px">
+      <div class="fld"><label>المحطة / الشفت</label><input class="inp" id="drvShift" placeholder="1 / A"></div>
+      <div class="fld"><label>الرقم الوظيفي (PRN)</label><input class="inp" id="drvPrn" placeholder="2322"></div>
+    </div>
+    <div class="fld" style="margin-bottom:8px"><label>اسم السائق</label><input class="inp" id="drvName" placeholder="الاسم"></div>
+    <div class="fld" style="margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between"><label>التوقيع المعتمد</label><button class="tmini" onclick="clearSig()">مسح التوقيع</button></div>
+      <canvas class="sig-pad" id="sigCanvas" width="400" height="110"></canvas>
+    </div>
+    <div class="g2">
+      <button class="mbtn" style="background:var(--pri);color:#fff" onclick="saveDriver(false)">💾 حفظ</button>
+      <button class="mbtn" style="background:var(--sec);color:#fff" onclick="saveDriver(true)">✅ حفظ وفحص الباص</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STEPS = {
+  PAX_DEP: [
+    {k:'t1', l:'وقت استلام البلاغ', e:'DISPATCHED', opt:false},
+    {k:'t2', l:'الوصول لمنطقة الاصطفاف', e:'ARRD TO LINE', opt:false},
+    {k:'t3', l:'وصول الباص للبوابة', e:'ARRD TO GATE', opt:false},
+    {k:'t4', l:'بدء تحميل الركاب', e:'START LOADING', opt:false},
+    {k:'t5', l:'إغلاق الأبواب والتحرك', e:'RLSD TERMINAL', opt:false},
+    {k:'t6', l:'وصول الباص للطائرة', e:'ARR TO A/C', opt:false},
+    {k:'t7', l:'بدء تنزيل الركاب', e:'START OFFLOAD', opt:false},
+    {k:'t8', l:'العودة للموقف', e:'BACK PARKING', opt:false}
+  ],
+  PAX_ARR: [
+    {k:'t1', l:'وقت استلام البلاغ', e:'TIME DISPATCHED', opt:false},
+    {k:'t2', l:'وصول الباص للطائرة', e:'ARRVD TO A/C', opt:false},
+    {k:'t3', l:'وقت وصول الطائرة (أول باص)', e:'A/C B/IN', opt:true},
+    {k:'t4', l:'بدء تحميل الركاب', e:'LOADING STARTED', opt:false},
+    {k:'t5', l:'إغلاق الأبواب والتحرك', e:'LOADING FINISHED', opt:false},
+    {k:'t6', l:'وصول الباص للبوابة', e:'ARRVD TO GATE', opt:false},
+    {k:'t7', l:'العودة للموقف', e:'BACK PARKING', opt:false}
+  ],
+  CREW_DEP: [
+    {k:'t1', l:'وقت استلام البلاغ', e:'REQUEST TIME', opt:false},
+    {k:'t2', l:'وصول البوابة / الصالة', e:'ARR GATE/TERM', opt:false},
+    {k:'t3', l:'مغادرة البوابة / الصالة', e:'DEP GATE/TERM', opt:false},
+    {k:'t4', l:'وصول لموقف الطائرة', e:'ARR ASSIGNMENT', opt:false},
+    {k:'t5', l:'العودة للموقف', e:'BACK PARKING', opt:false}
+  ],
+  CREW_ARR: [
+    {k:'t1', l:'وقت استلام البلاغ', e:'REQUEST TIME', opt:false},
+    {k:'t2', l:'وصول لموقف الطائرة', e:'ARR ASSIGNMENT', opt:false},
+    {k:'t3', l:'مغادرة موقف الطائرة', e:'DEP ASSIGNMENT', opt:false},
+    {k:'t4', l:'وصول البوابة / الصالة', e:'ARR GATE/TERM', opt:false},
+    {k:'t5', l:'العودة للموقف', e:'BACK PARKING', opt:false}
+  ]
+};
+
+let state = JSON.parse(localStorage.getItem('saas_v16') || 'null') || {
+  driver: {bus:'', shift:'', name:'', prn:'', sig:'', buses:[]},
+  type: 'PAX', dir: 'DEP',
+  shiftDate: '', shiftDay: '',
+  active: null,
+  records: [],
+  checklists: [],
+  archives: [],
+  dayMode: false
+};
+
+let ui = {editIdx: null, rdrIdx: 0, tmKey: '', tzMode: 'Z', wakeMode: 0, wakeLock: null, wakeTimer: null, tblFilter: 'ALL', arcConfirm: false, hasSigned: false};
+
+function save(){ localStorage.setItem('saas_v16', JSON.stringify(state)); updateTop(); }
+function toast(m){ const t=document.getElementById('toast'); t.innerText=m; t.style.display='block'; clearTimeout(t._t); t._t=setTimeout(()=>t.style.display='none',2600); }
+function toEng(s){ return String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }
+function nowZ(){ const d=new Date(); return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0'); }
+function zDateObj(){
+  const d=new Date(), days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  return {date: `${String(d.getUTCDate()).padStart(2,'0')}/${String(d.getUTCMonth()+1).padStart(2,'0')}/${d.getUTCFullYear()}`, day: days[d.getUTCDay()]};
+}
+
+setInterval(()=>{
+  const d=new Date();
+  document.getElementById('zClock').innerText = `${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}:${String(d.getUTCSeconds()).padStart(2,'0')} Z`;
+  const zd=zDateObj();
+  document.getElementById('zDate').innerText = `DATE (Z): ${state.shiftDate || zd.date}`;
+},1000);
+
+function updateTop(){
+  document.getElementById('topBus').innerText = `باص: ${state.driver.bus || '--'}`;
+  const total = state.records.length + (state.active ? 1 : 0);
+  document.getElementById('rowCnt').innerText = total;
+  if(state.dayMode) document.body.classList.add('day'); else document.body.classList.remove('day');
+}
+
+function showView(v){
+  ['viewOps','viewTbl','viewArc'].forEach(id=>document.getElementById(id).classList.add('hid'));
+  ['navOps','navRows','navTbl','navArc'].forEach(id=>document.getElementById(id).classList.remove('act'));
+  if(v==='ops'){ document.getElementById('viewOps').classList.remove('hid'); document.getElementById('navOps').classList.add('act'); renderOps(); }
+  if(v==='tbl'){ document.getElementById('viewTbl').classList.remove('hid'); document.getElementById('navTbl').classList.add('act'); renderTable(); }
+  if(v==='arc'){ document.getElementById('viewArc').classList.remove('hid'); document.getElementById('navArc').classList.add('act'); renderArchives(); }
+}
+
+function setMode(t,d){
+  state.type=t; state.dir=d;
+  document.getElementById('typePax').className = 'sbtn'+(t==='PAX'?' act':'');
+  document.getElementById('typeCrew').className = 'sbtn'+(t==='CREW'?' act':'');
+  document.getElementById('dirDep').className = 'sbtn'+(d==='DEP'?' act-g':'');
+  document.getElementById('dirArr').className = 'sbtn'+(d==='ARR'?' act-g':'');
+  
+  const isCrew = t==='CREW';
+  document.getElementById('routeWrap').classList.toggle('hid', isCrew);
+  document.getElementById('routeLbl').innerText = d==='DEP' ? 'الوجهة (DEST)' : 'جهة القدوم (ORIGIN)';
+  document.getElementById('inCat').classList.toggle('hid', isCrew || d==='DEP');
+  document.getElementById('inCrewCnt').classList.toggle('hid', !isCrew);
+  document.getElementById('crewChips').classList.toggle('hid', !isCrew);
+  document.getElementById('extraLbl').innerText = isCrew ? 'عدد الطاقم (CREW)' : (d==='ARR' ? 'التصنيف (DOM/INT)' : 'ملاحظة سريعة');
+  document.getElementById('gateLbl').innerText = d==='DEP' ? 'رقم البوابة للاصطفاف (GATE) *' : 'بوابة تنزيل الركاب (GATE)';
+  save();
+}
+
+function setVal(id,v){ document.getElementById(id).value=v; }
+function addTxt(id,v){ const el=document.getElementById(id); el.value=(el.value+v).toUpperCase(); el.focus(); }
+function autoNext(el,nextId){ el.value=toEng(el.value); if(el.value.length>=1) document.getElementById(nextId).focus(); }
+
+function parseText(txt){
+  txt = toEng(txt).toUpperCase();
+  if(/وصول|ARR/.test(txt)) setMode(state.type,'ARR');
+  if(/مغادرة|DEP/.test(txt)) setMode(state.type,'DEP');
+  if(/طاقم|CREW/.test(txt)) setMode('CREW',state.dir);
+  const cMap = {'سييرا مايك':'SM','سييرا فيكتور':'SV','اكس راي':'XY','فوكستروت':'F3'};
+  for(let k in cMap) if(txt.includes(k)) setVal('inCode',cMap[k]);
+  const cm = txt.match(/(SV|SM|XY|F3|NE|MS|EK|QR)/); if(cm) setVal('inCode',cm[1]);
+  const fm = txt.match(/(?:رحلة|FLIGHT)?\s*(\d{2,4})/); if(fm) setVal('inFlight',fm[1]);
+  const pm = txt.match(/(\d{1,2})\s*(?:\/|-|على)\s*(\d{1,3})/);
+  if(pm){ setVal('inApron',pm[1]); setVal('inStand',pm[2]); }
+  const gm = txt.match(/(?:بوابة|GATE|ب)\s*([A-Z]?\d{1,3}[A-Z]?)/); if(gm) setVal('inGate',gm[1]);
+}
+
+function startMic(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ toast('استخدم مايك الكيبورد داخل مربع النص'); document.getElementById('voiceBox').focus(); return; }
+  const r = new SR(); r.lang='ar-SA';
+  r.onresult = e => { const t=e.results[0][0].transcript; document.getElementById('voiceBox').value=t; parseText(t); toast('🎙️ تم التقاط البلاغ'); };
+  r.start();
+}
+
+function confirmDispatch(){
+  const zd = zDateObj();
+  if(!state.shiftDate){ state.shiftDate=zd.date; state.shiftDay=zd.day; }
+  const ap = toEng(document.getElementById('inApron').value).trim();
+  const st = toEng(document.getElementById('inStand').value).trim();
+  const park = (ap||st) ? `${ap}/${st}` : '';
+  const gate = toEng(document.getElementById('inGate').value).trim().toUpperCase();
+  const code = toEng(document.getElementById('inCode').value).trim().toUpperCase();
+  const flight = toEng(document.getElementById('inFlight').value).trim();
+  const route = toEng(document.getElementById('inRoute').value).trim().toUpperCase();
+  const cat = document.getElementById('inCat').value;
+  const crew = toEng(document.getElementById('inCrewCnt').value).trim();
+
+  if(ui.editIdx !== null){
+    const target = ui.editIdx === -1 ? state.active : state.records[ui.editIdx];
+    Object.assign(target, {type:state.type, dir:state.dir, park, gate, code, flight, route, cat, crew});
+    if(ui.editIdx >= 0){ state.active = state.records.splice(ui.editIdx,1)[0]; }
+    ui.editIdx = null;
+    document.getElementById('cancelEditBtn').classList.add('hid');
+    toast('✅ تم حفظ التعديل مع الإبقاء على الأوقات');
+  } else {
+    state.active = {
+      id: Date.now(), date: zd.date, day: zd.day, bus: state.driver.bus,
+      type: state.type, dir: state.dir, park, gate, code, flight, route, cat, crew,
+      times: {t1: nowZ()}, skipped: {}, signOff: '', rem: ''
+    };
+    toast('✅ تم بدء الرحلة وتسجيل وقت البلاغ (Z)');
+  }
+  ['voiceBox','inGate','inApron','inStand','inCode','inFlight','inRoute','inCrewCnt'].forEach(id=>document.getElementById(id).value='');
+  save(); renderOps();
+}
+
+function cancelEdit(){
+  ui.editIdx = null;
+  document.getElementById('cancelEditBtn').classList.add('hid');
+  renderOps();
+}
+
+function getSteps(trip){ return STEPS[`${trip.type}_${trip.dir}`]; }
+
+function renderOps(){
+  const hasAct = !!state.active && ui.editIdx === null;
+  document.getElementById('intakeCard').classList.toggle('hid', hasAct);
+  document.getElementById('activeCard').classList.toggle('hid', !hasAct);
+  if(!hasAct) return;
+
+  const t = state.active;
+  const steps = getSteps(t);
+  document.getElementById('actTitle').innerText = `${t.type==='PAX'?'🚌 ركاب':'👨‍✈️ طاقم'} • ${t.dir==='DEP'?'🛫 مغادرة':'🛬 وصول'} | ${t.code} ${t.flight||'--'}`;
+  document.getElementById('actSub').innerText = `موقف: ${t.park||'--'} | بوابة: ${t.gate||'--'} | التاريخ: ${t.date}`;
+  document.getElementById('actSignOff').value = t.signOff || '';
+  document.getElementById('actRem').value = t.rem || '';
+
+  let nextStep = steps.find(s => !t.times[s.k] && !t.skipped[s.k]);
+  const btn = document.getElementById('smartActionBtn');
+  const skipBtn = document.getElementById('skipBtn');
+
+  if(nextStep){
+    btn.className = 'big-btn ' + (nextStep.opt ? 'btn-b' : 'btn-g');
+    document.getElementById('smartBtnMain').innerText = `⏱️ تسجيل: ${nextStep.l}`;
+    document.getElementById('smartBtnSub').innerText = `${nextStep.e} (لمسة واحدة بتوقيت Z)`;
+    skipBtn.classList.toggle('hid', !nextStep.opt);
+  } else {
+    btn.className = 'big-btn btn-d';
+    document.getElementById('smartBtnMain').innerText = '🏁 اكتملت الرحلة — اعتماد وإغلاق الصف';
+    document.getElementById('smartBtnSub').innerText = 'ترحيل للجدول النهائي والاستعداد للبلاغ التالي';
+    skipBtn.classList.add('hid');
+  }
+
+  let html = '';
+  let prevMin = -1;
+  steps.forEach(s => {
+    const val = t.times[s.k];
+    const skp = t.skipped[s.k];
+    const isCur = nextStep && nextStep.k === s.k;
+    let warn = false;
+    if(val){
+      const [hh,mm] = val.split(':').map(Number);
+      let mins = hh*60+mm;
+      if(prevMin !== -1 && mins < prevMin && (prevMin - mins) < 720) warn = true;
+      prevMin = mins;
+    }
+    html += `<div class="trow ${isCur?'cur':''} ${val?'done':''} ${warn?'warn-seq':''}">
+      <div>
+        <div style="font-weight:800;font-size:.86rem">${s.l} ${warn?'⚠️':''}</div>
+        <div style="font-size:.7rem;color:var(--sub)">${s.e}</div>
+      </div>
+      <div class="tacts">
+        <div class="tval">${val || (skp ? 'تخطي' : '--:--')}</div>
+        <button class="tmini" onclick="openTimeModal('${s.k}','${s.l}')">✏️</button>
+        ${(val||skp) ? `<button class="tmini" style="color:var(--dng)" onclick="clearStep('${s.k}')">✕</button>` : ''}
+      </div>
+    </div>`;
+  });
+  document.getElementById('stepsList').innerHTML = html;
+}
+
+function triggerNextStep(){
+  const t = state.active;
+  const steps = getSteps(t);
+  const next = steps.find(s => !t.times[s.k] && !t.skipped[s.k]);
+  if(next){
+    t.times[next.k] = nowZ();
+    save(); renderOps();
+    toast(`✅ ${next.l}: ${t.times[next.k]} Z`);
+  } else {
+    state.records.push(t);
+    state.active = null;
+    save(); renderOps();
+    toast('🏁 تم اعتماد الرحلة في الجدول النهائي');
+  }
+}
+
+function skipStep(){
+  const t = state.active;
+  const next = getSteps(t).find(s => !t.times[s.k] && !t.skipped[s.k]);
+  if(next){ t.skipped[next.k] = true; save(); renderOps(); toast('⏭️ تم تخطي المرحلة الاختيارية'); }
+}
+
+function undoStep(){
+  const t = state.active;
+  const steps = [...getSteps(t)].reverse();
+  const last = steps.find(s => t.times[s.k] || t.skipped[s.k]);
+  if(last && last.k !== 't1'){
+    delete t.times[last.k]; delete t.skipped[last.k];
+    save(); renderOps(); toast('↩️ تم التراجع عن المرحلة السابقة');
+  }
+}
+
+function clearStep(k){ delete state.active.times[k]; delete state.active.skipped[k]; save(); renderOps(); }
+function updateMeta(){ if(state.active){ state.active.signOff=document.getElementById('actSignOff').value; state.active.rem=document.getElementById('actRem').value; save(); } }
+
+function editActive(){
+  loadTripToForm(state.active, -1);
+}
+
+function duplicateTrip(){
+  const old = state.active;
+  state.records.push(old);
+  const zd = zDateObj();
+  state.active = {
+    id: Date.now(), date: zd.date, day: zd.day, bus: state.driver.bus,
+    type: old.type, dir: old.dir==='DEP'?'ARR':'DEP', park: old.park, gate: old.gate,
+    code: old.code, flight: '', route: '', cat: old.cat, crew: old.crew,
+    times: {t1: nowZ()}, skipped: {}, signOff: '', rem: ''
+  };
+  save(); renderOps(); toast('📑 تم حفظ الرحلة ونسخ الموقف والبوابة لرحلة جديدة');
+}
+
+function loadTripToForm(t, idx){
+  ui.editIdx = idx;
+  setMode(t.type, t.dir);
+  const [ap,st] = (t.park||'').split('/');
+  setVal('inApron', ap||''); setVal('inStand', st||'');
+  setVal('inGate', t.gate||''); setVal('inCode', t.code||'');
+  setVal('inFlight', t.flight||''); setVal('inRoute', t.route||'');
+  setVal('inCat', t.cat||'INT'); setVal('inCrewCnt', t.crew||'');
+  document.getElementById('cancelEditBtn').classList.remove('hid');
+  showView('ops');
+}
+
+/* Reader Modal */
+function openReader(){
+  const all = [...state.records, ...(state.active?[state.active]:[])];
+  if(!all.length){ toast('لا توجد صفوف مسجلة بعد'); return; }
+  ui.rdrIdx = all.length - 1;
+  document.getElementById('readerModal').style.display='flex';
+  renderReader();
+}
+function navReader(d){
+  const all = [...state.records, ...(state.active?[state.active]:[])];
+  ui.rdrIdx = (ui.rdrIdx + d + all.length) % all.length;
+  renderReader();
+}
+function renderReader(){
+  const all = [...state.records, ...(state.active?[state.active]:[])];
+  const t = all[ui.rdrIdx];
+  const steps = getSteps(t);
+  const filled = steps.filter(s=>t.times[s.k]).length + (t.flight?1:0) + (t.park?1:0) + (t.gate?1:0);
+  document.getElementById('rdrHeader').innerText = `الصف ${ui.rdrIdx+1} من ${all.length} • ${t.code} ${t.flight||'--'} (${filled} خانة)`;
+  let h = `<div class="trow"><span>التاريخ / النوع</span><span class="tval">${t.date} • ${t.type}/${t.dir}</span></div>
+           <div class="trow"><span>الموقف / البوابة</span><span class="tval">${t.park||'-'} | ${t.gate||'-'}</span></div>`;
+  steps.forEach(s=>{
+    h += `<div class="trow"><span>${t.times[s.k]?'✓':'○'} ${s.l}</span><span class="tval">${t.times[s.k]||'-'}</span></div>`;
+  });
+  document.getElementById('rdrBody').innerHTML = h;
+}
+function reopenRow(){
+  const all = [...state.records, ...(state.active?[state.active]:[])];
+  const isAct = state.active && ui.rdrIdx === all.length - 1;
+  closeModal('readerModal');
+  if(isAct){ editActive(); }
+  else {
+    if(state.active) state.records.push(state.active);
+    loadTripToForm(state.records[ui.rdrIdx], ui.rdrIdx);
+  }
+}
+
+/* Manual Time Modal */
+function openTimeModal(k,lbl){
+  ui.tmKey = k; ui.tzMode = 'Z';
+  document.getElementById('tmTitle').innerText = lbl;
+  document.getElementById('tmInp').value = state.active.times[k] || nowZ();
+  setTzMode('Z');
+  document.getElementById('timeModal').style.display='flex';
+}
+function setTzMode(m){
+  ui.tzMode = m;
+  document.getElementById('tzZ').className = 'sbtn'+(m==='Z'?' act-g':'');
+  document.getElementById('tzL').className = 'sbtn'+(m==='L'?' act':'');
+}
+function nudgeTime(mins){
+  let v = toEng(document.getElementById('tmInp').value).replace(/[^0-9:]/g,'');
+  if(v.length===4 && !v.includes(':')) v=v.slice(0,2)+':'+v.slice(2);
+  let [h,m] = v.split(':').map(Number);
+  if(isNaN(h)||isNaN(m)) return;
+  let tot = (h*60 + m + mins + 1440) % 1440;
+  document.getElementById('tmInp').value = `${String(Math.floor(tot/60)).padStart(2,'0')}:${String(tot%60).padStart(2,'0')}`;
+}
+function saveManualTime(){
+  let v = toEng(document.getElementById('tmInp').value).replace(/[^0-9:]/g,'');
+  if(v.length===4 && !v.includes(':')) v=v.slice(0,2)+':'+v.slice(2);
+  let [h,m] = v.split(':').map(Number);
+  if(isNaN(h)||isNaN(m)||h>23||m>59){ toast('صيغة الوقت غير صحيحة'); return; }
+  if(ui.tzMode==='L') h = (h - 3 + 24) % 24;
+  state.active.times[ui.tmKey] = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+  delete state.active.skipped[ui.tmKey];
+  closeModal('timeModal'); save(); renderOps();
+}
+
+/* Driver & Signature */
+const sigCan = document.getElementById('sigCanvas'), sCtx = sigCan.getContext('2d');
+let drawing=false;
+sigCan.addEventListener('pointerdown',e=>{drawing=true;ui.hasSigned=true;sCtx.beginPath();sCtx.moveTo(e.offsetX,e.offsetY);});
+sigCan.addEventListener('pointermove',e=>{if(drawing){sCtx.lineWidth=2.5;sCtx.lineCap='round';sCtx.strokeStyle='#000';sCtx.lineTo(e.offsetX,e.offsetY);sCtx.stroke();}});
+window.addEventListener('pointerup',()=>drawing=false);
+
+function openDriverModal(){
+  document.getElementById('drvBus').value = state.driver.bus || '';
+  document.getElementById('drvShift').value = state.driver.shift || '';
+  document.getElementById('drvName').value = state.driver.name || '';
+  document.getElementById('drvPrn').value = state.driver.prn || '';
+  ui.hasSigned = false;
+  sCtx.clearRect(0,0,sigCan.width,sigCan.height);
+  if(state.driver.sig){ const img=new Image(); img.onload=()=>sCtx.drawImage(img,0,0); img.src=state.driver.sig; }
+  document.getElementById('recentBuses').innerHTML = (state.driver.buses||[]).map(b=>`<button class="chip" onclick="setVal('drvBus','${b}')">${b}</button>`).join('');
+  document.getElementById('driverModal').style.display='flex';
+}
+function clearSig(){ sCtx.clearRect(0,0,sigCan.width,sigCan.height); state.driver.sig=''; ui.hasSigned=true; }
+function saveDriver(goCheck){
+  const b = toEng(document.getElementById('drvBus').value).trim();
+  state.driver.bus = b;
+  if(b && !(state.driver.buses||[]).includes(b)){ state.driver.buses = [b,...(state.driver.buses||[])].slice(0,3); }
+  state.driver.shift = document.getElementById('drvShift').value.trim();
+  state.driver.name = document.getElementById('drvName').value.trim();
+  state.driver.prn = toEng(document.getElementById('drvPrn').value).trim();
+  if(ui.hasSigned && state.driver.sig !== '') state.driver.sig = sigCan.toDataURL();
+  else if(ui.hasSigned) state.driver.sig = sigCan.toDataURL();
+  save(); closeModal('driverModal'); toast('✅ تم حفظ بيانات السائق والباص');
+  if(goCheck) location.href='./checklist.html';
+}
+function closeModal(id){ document.getElementById(id).style.display='none'; }
+
+/* Table, Export, Archive */
+function setTblFilter(f){
+  ui.tblFilter = f;
+  ['fAll','fPax','fCrew'].forEach(id=>document.getElementById(id).className='sbtn');
+  const map={ALL:'fAll',PAX:'fPax',CREW:'fCrew'};
+  document.getElementById(map[f]).className='sbtn act-g';
+  renderTable();
+}
+function renderTable(){
+  const all = [...state.records, ...(state.active?[{...state.active,_live:true}]:[])];
+  const dep = all.filter(r=>r.type==='PAX'&&r.dir==='DEP');
+  const arr = all.filter(r=>r.type==='PAX'&&r.dir==='ARR');
+  const crw = all.filter(r=>r.type==='CREW');
+  const d = state.driver;
+  let h = `<div style="direction:ltr;font-family:Arial,sans-serif">
+    <div style="display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:4px;margin-bottom:6px;font-size:.75rem">
+      <b>SAAS BUS TRIP RECORD (Z TIME)</b>
+      <span>BUS: <b>${d.bus||'-'}</b> | SHIFT: <b>${d.shift||'-'}</b> | DAY: <b>${state.shiftDay||'-'}</b> | DATE: <b>${state.shiftDate||'-'}</b></span>
+    </div>`;
+  if(ui.tblFilter==='ALL'||ui.tblFilter==='PAX'){
+    h += `<div style="font-weight:bold;font-size:.75rem;margin:4px 0">DEPARTURE</div><table class="off">
+      <tr><th>No</th><th>FLT</th><th>CODE</th><th>DEST</th><th class="ylw">PARK</th><th class="ylw">GATE</th><th>DISP</th><th>LINE</th><th>GATE</th><th>LOAD</th><th>RLSD</th><th class="ylw">ARR A/C</th><th>OFFLD</th><th>PARK</th><th>TOC</th><th>REM</th></tr>`;
+    dep.forEach((r,i)=>{ const t=r.times; h+=`<tr class="${r._live?'live-r':''}"><td>${i+1}${r._live?'*':''}</td><td>${r.flight}</td><td>${r.code}</td><td>${r.route}</td><td class="ylw">${r.park}</td><td class="ylw">${r.gate}</td><td>${t.t1||''}</td><td>${t.t2||''}</td><td>${t.t3||''}</td><td>${t.t4||''}</td><td>${t.t5||''}</td><td class="ylw">${t.t6||''}</td><td>${t.t7||''}</td><td>${t.t8||''}</td><td>${r.signOff||''}</td><td>${r.rem||''}</td></tr>`; });
+    h += `</table><div style="font-weight:bold;font-size:.75rem;margin:6px 0 4px">ARRIVAL</div><table class="off">
+      <tr><th>No</th><th>FLT</th><th>CODE</th><th>ORIG</th><th class="ylw">PARK</th><th>DISP</th><th class="ylw">ARR A/C</th><th>B/IN</th><th>START</th><th>FIN</th><th>CAT</th><th class="ylw">GATE</th><th>ARR GT</th><th>PARK</th><th>TRC</th><th>REM</th></tr>`;
+    arr.forEach((r,i)=>{ const t=r.times; h+=`<tr class="${r._live?'live-r':''}"><td>${i+1}${r._live?'*':''}</td><td>${r.flight}</td><td>${r.code}</td><td>${r.route}</td><td class="ylw">${r.park}</td><td>${t.t1||''}</td><td class="ylw">${t.t2||''}</td><td>${t.t3||''}</td><td>${t.t4||''}</td><td>${t.t5||''}</td><td>${r.cat}</td><td class="ylw">${r.gate}</td><td>${t.t6||''}</td><td>${t.t7||''}</td><td>${r.signOff||''}</td><td>${r.rem||''}</td></tr>`; });
+    h += `</table>`;
+  }
+  if(ui.tblFilter==='ALL'||ui.tblFilter==='CREW'){
+    h += `<div style="font-weight:bold;font-size:.75rem;margin:6px 0 4px">CREW BUS TRIP RECORD</div><table class="off">
+      <tr><th>No</th><th>DIR</th><th>CODE</th><th>FLT</th><th>CREW</th><th class="ylw">PARK</th><th class="ylw">GATE</th><th>REQ</th><th class="ylw">ARR A/C</th><th>DEP A/C</th><th class="ylw">ARR GT</th><th>PARK</th><th>REM</th></tr>`;
+    crw.forEach((r,i)=>{ const t=r.times; h+=`<tr class="${r._live?'live-r':''}"><td>${i+1}${r._live?'*':''}</td><td>${r.dir}</td><td>${r.code}</td><td>${r.flight}</td><td>${r.crew}</td><td class="ylw">${r.park}</td><td class="ylw">${r.gate}</td><td>${t.t1||''}</td><td class="ylw">${r.dir==='ARR'?(t.t2||''):(t.t4||'')}</td><td>${r.dir==='ARR'?(t.t3||''):(t.t3||'')}</td><td class="ylw">${r.dir==='ARR'?(t.t4||''):(t.t2||'')}</td><td>${t.t5||''}</td><td>${r.rem||''}</td></tr>`; });
+    h += `</table>`;
+  }
+  h += `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:.72rem">
+    <div>DRIVER: <b>${d.name||'-'}</b> | PRN: <b>${d.prn||'-'}</b></div>
+    <div>${d.sig?`<img src="${d.sig}" style="height:28px">`:'SIGN: ________'}</div>
+  </div></div>`;
+  document.getElementById('printArea').innerHTML = h;
+}
+
+function copyWhatsApp(){
+  const d=state.driver, all=[...state.records,...(state.active?[state.active]:[])];
+  let txt = `*SAAS APRON LOG (Z TIME)*
+📅 Date: ${state.shiftDate||'-'} | 🚌 Bus: ${d.bus||'-'}
+👤 Driver: ${d.name||'-'} (${d.prn||'-'})
+---
+`;
+  all.forEach((r,i)=>{ txt += `${i+1}. [${r.type}-${r.dir}] ${r.code}${r.flight} | Park:${r.park} | Gate:${r.gate} | Disp:${r.times.t1||'-'}
+`; });
+  navigator.clipboard.writeText(txt).then(()=>toast('📋 تم نسخ التقرير للواتساب'));
+}
+
+function exportBackup(){
+  const blob = new Blob([JSON.stringify(state)],{type:'application/json'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`SAAS_Backup_${state.shiftDate.replace(/\//g,'-')||'Log'}.json`; a.click();
+}
+function importBackup(inp){
+  const f = inp.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = e => { try{ state=JSON.parse(e.target.result); save(); renderTable(); toast('✅ تم استرجاع النسخة الاحتياطية'); }catch{ toast('ملف غير صالح'); } };
+  r.readAsText(f);
+}
+
+function archiveShift(){
+  const btn = document.getElementById('arcShiftBtn');
+  if(!ui.arcConfirm){
+    ui.arcConfirm = true; btn.innerText = '⚠️ اضغط مرة ثانية للتأكيد ونقل الوردية للأرشيف'; btn.style.background='#78350f';
+    setTimeout(()=>{ ui.arcConfirm=false; btn.innerText='📦 إنهاء الوردية ونقلها للأرشيف (بدء يوم جديد)'; btn.style.background=''; }, 4000);
+    return;
+  }
+  ui.arcConfirm = false; btn.innerText='📦 إنهاء الوردية ونقلها للأرشيف (بدء يوم جديد)'; btn.style.background='';
+  if(state.active) state.records.push(state.active);
+  if(state.records.length){
+    state.archives.unshift({date: state.shiftDate||zDateObj().date, day: state.shiftDay||'', bus: state.driver.bus, records: state.records});
+  }
+  state.active = null; state.records = []; state.shiftDate = ''; state.shiftDay = '';
+  save(); renderTable(); toast('📦 تم نقل الوردية للأرشيف وفتح يوم جديد');
+  openDriverModal();
+}
+
+function renderArchives(){
+  const el = document.getElementById('arcList');
+  if(!state.archives.length){ el.innerHTML='<div style="color:var(--sub);text-align:center">لا توجد ورديات مؤرشفة</div>'; return; }
+  el.innerHTML = state.archives.map((a,i)=>`<div class="trow">
+    <div><b>${a.date} (${a.day})</b><div style="font-size:.75rem;color:var(--sub)">باص: ${a.bus||'-'} • الرحلات: ${a.records.length}</div></div>
+    <div style="display:flex;gap:5px">
+      <button class="tmini" onclick="loadArchive(${i})">👁️ عرض</button>
+      <button class="tmini" style="color:var(--dng)" onclick="delArchive(${i})">🗑️</button>
+    </div>
+  </div>`).join('');
+}
+function loadArchive(i){
+  const a = state.archives[i];
+  state.records = a.records; state.shiftDate = a.date; state.shiftDay = a.day;
+  showView('tbl'); toast('👁️ تم تحميل الوردية المؤرشفة');
+}
+function delArchive(i){ state.archives.splice(i,1); save(); renderArchives(); toast('🗑️ تم حذف الوردية'); }
+
+/* Wake Lock & Theme */
+async function cycleWake(){
+  ui.wakeMode = (ui.wakeMode + 1) % 4;
+  const labels = ['🔋 طبيعي','☀️ نشط 5د','☀️ نشط 15د','☀️ نشط دائم'];
+  const mins = [0, 5, 15, 999];
+  const btn = document.getElementById('wakeBtn');
+  btn.innerText = labels[ui.wakeMode];
+  btn.classList.toggle('on', ui.wakeMode > 0);
+  clearTimeout(ui.wakeTimer);
+  if(ui.wakeLock){ try{ await ui.wakeLock.release(); }catch{} ui.wakeLock=null; }
+  if(ui.wakeMode > 0 && 'wakeLock' in navigator){
+    try{
+      ui.wakeLock = await navigator.wakeLock.request('screen');
+      if(mins[ui.wakeMode] < 999){
+        ui.wakeTimer = setTimeout(()=>{ ui.wakeMode=3; cycleWake(); toast('🔋 عاد وضع الشاشة للطبيعي لحماية البطارية'); }, mins[ui.wakeMode]*60000);
+      }
+    }catch{}
+  }
+}
+function toggleTheme(){ state.dayMode = !state.dayMode; save(); updateTop(); }
+
+window.addEventListener('pageshow', ()=>{
+  const fresh = JSON.parse(localStorage.getItem('saas_v16') || 'null');
+  if(fresh) state = fresh;
+  updateTop(); renderOps();
+});
+
+if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+setMode(state.type, state.dir);
+updateTop();
+renderOps();
+if(!state.driver.name) openDriverModal();
+</script>
+</body>
+</html>
