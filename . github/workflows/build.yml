@@ -1,4 +1,4 @@
-name: Build SAAS Apron APK
+name: Build SAAS Apron APK v2
 
 on:
   push:
