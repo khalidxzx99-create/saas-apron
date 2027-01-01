@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>فحص الباص اليومي - SAAS</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0b141a; color: #e9edef; padding-bottom: 30px; }
+    .header { background: #075e54; padding: 15px; display: flex; justify-content: space-between; align-items: center; }
+    .container { padding: 15px; max-width: 600px; margin: auto; }
+    .info-card { background: #202c33; padding: 12px; border-radius: 10px; margin-bottom: 15px; border-right: 4px solid #25d366; }
+    .check-item {
+      background: #111b21; border: 1px solid #2a3942; padding: 12px; border-radius: 10px;
+      margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .status-btns { display: flex; gap: 6px; }
+    .s-btn { padding: 6px 12px; border-radius: 8px; border: 1px solid #2a3942; background: #202c33; color: #fff; font-weight: bold; cursor: pointer; }
+    .s-btn.ok.active { background: #25d366; color: #000; }
+    .s-btn.bad.active { background: #ef4444; color: #fff; }
+    .btn-main { width: 100%; padding: 14px; border-radius: 10px; border: none; font-weight: bold; font-size: 1rem; cursor: pointer; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <strong>📋 فحص السلامة اليومي للباص</strong>
+    <a href="index.html" style="color: #25d366; text-decoration: none; font-weight: bold;">↩ عودة للعمليات</a>
+  </div>
+
+  <div class="container">
+    <div class="info-card" id="bus-info">جاري تحميل بيانات الباص...</div>
+    <div id="items-list"></div>
+    <button class="btn-main" style="background: #25d366; color: #000;" onclick="sendChecklistWA()">📤 إرسال تقرير الفحص للواتساب</button>
+    <button class="btn-main" style="background: #128c7e; color: #fff;" onclick="window.location.href='index.html'">✅ اعتماد الفحص والبدء بالعمل</button>
+  </div>
+
+  <script>
+    const items = [
+      "الإطارات وضغط الهواء", "الفرامل ومكابح الطوارئ", "الأضواء الأمامية والخلفية والفلشر",
+      "أبواب الركاب وحساسات الأمان", "نظام التكييف والتهوية", "طفاية الحريق وحقيبة الإسعافات",
+      "جهاز اللاسلكي والتواصل", "نظافة الباص الداخلية والخارجية"
+    ];
+    let results = {};
+    let driver = {};
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = JSON.parse(localStorage.getItem('saas_apron_ai_2027_final') || '{}');
+      driver = saved.driver || {};
+      document.getElementById('bus-info').innerHTML = `
+        🚌 <strong>رقم الباص:</strong> ${driver.bus || 'غير محدد'} | <strong>الشفت:</strong> ${driver.shift || '--'}<br>
+        👤 <strong>السائق:</strong> ${driver.name || '--'} (PRN: ${driver.prn || '--'})
+      `;
+
+      const list = document.getElementById('items-list');
+      items.forEach((name, i) => {
+        results[i] = 'سليم ✅';
+        list.innerHTML += `
+          <div class="check-item">
+            <span>${name}</span>
+            <div class="status-btns">
+              <button class="s-btn ok active" id="ok-${i}" onclick="setStat(${i}, 'سليم ✅')">سليم</button>
+              <button class="s-btn bad" id="bad-${i}" onclick="setStat(${i}, 'ملاحظة ⚠️')">ملاحظة</button>
+            </div>
+          </div>
+        `;
+      });
+    });
+
+    function setStat(idx, val) {
+      results[idx] = val;
+      document.getElementById(`ok-${idx}`).classList.toggle('active', val.includes('سليم'));
+      document.getElementById(`bad-${idx}`).classList.toggle('active', val.includes('ملاحظة'));
+    }
+
+    function sendChecklistWA() {
+      let msg = `*📋 تقرير فحص الباص اليومي - SAAS*\n`;
+      msg += `🚌 الباص: *${driver.bus || '--'}* | السائق: ${driver.name || '--'}\n`;
+      msg += `━━━━━━━━━━━━━━━━━━\n`;
+      items.forEach((name, i) => { msg += `• ${name}: ${results[i]}\n`; });
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+  </script>
+</body>
+</html>
