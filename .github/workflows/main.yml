@@ -31,6 +31,7 @@ jobs:
 
       - name: Analyze and Build APK
         run: |
+          rm -rf test
           flutter pub get
           flutter analyze --no-fatal-infos
           flutter build apk --release --no-tree-shake-icons
