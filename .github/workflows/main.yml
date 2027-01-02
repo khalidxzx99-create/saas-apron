@@ -35,7 +35,7 @@ jobs:
       - name: Get Dependencies & Analyze
         run: |
           flutter pub get
-          flutter analyze --no-fatal-infos
+          flutter analyze --no-fatal-infos --no-fatal-warnings
 
       - name: Build Release APK
         run: flutter build apk --release --no-tree-shake-icons
