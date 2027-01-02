@@ -23,16 +23,17 @@ jobs:
         with:
           channel: 'stable'
 
-      - name: Initialize Platform Folders
-        run: flutter create --org com.saas.apron --project-name saas_apron_ops .
-
-      - name: Configure FileProvider & Permissions
+      - name: Initialize Android Platform & Force SDK 36
         run: |
+          flutter create --org com.saas.apron --project-name saas_apron_ops .
           rm -rf test
-          mkdir -p android/app/src/main/res/xml
-          printf '<?xml version="1.0" encoding="utf-8"?><paths><cache-path name="cache" path="."/><external-path name="external" path="."/><files-path name="files" path="."/></paths>' > android/app/src/main/res/xml/provider_paths.xml
+          mkdir -p ~/.gradle/init.d
+          printf 'allprojects {\n  plugins.withId("com.android.application") { android { compileSdk = 36 } }\n  plugins.withId("com.android.library") { android { compileSdk = 36 } }\n}\n' > ~/.gradle/init.d/sdk36.gradle
 
-      - name: Get Dependencies & Analyze
+      - name: Configure FileProvider Paths
+        run: mkdir -p android/app/src/main/res/xml && printf '<?xml version="1.0" encoding="utf-8"?><paths><cache-path name="cache" path="."/><external-path name="external" path="."/><files-path name="files" path="."/></paths>' > android/app/src/main/res/xml/provider_paths.xml
+
+      - name: Dependencies & Analyze
         run: |
           flutter pub get
           flutter analyze --no-fatal-infos --no-fatal-warnings
